@@ -24,14 +24,14 @@
 </head>
 <body>
 <h1>★ F1+캐리 모의 운용 <span class="pill" id="asof">불러오는 중…</span></h1>
-<div class="sub">원금 1,000만 원 · 비용 포함 · 매일 종가 체결 가정 · 실제 주문 없음</div>
+<div class="sub" id="subtitle">원금 1,000만 원 · 비용 포함 · 매일 종가 체결 가정 · 실제 주문 없음</div>
 
 <div class="card">
   <div class="sub">지금 자산 (어제 종가 기준)</div>
   <div class="big" id="equity">—</div>
   <div id="cum" class="sub"></div>
   <div class="grid" style="margin-top:12px">
-    <div class="kpi"><div class="l">시작 후 최대낙폭</div><div class="v" id="mdd">—</div></div>
+    <div class="kpi"><div class="l">시작 후 최대낙폭 (수익률 기준)</div><div class="v" id="mdd">—</div></div>
     <div class="kpi"><div class="l">기록 일수</div><div class="v" id="days">—</div></div>
     <div class="kpi"><div class="l">이번 주 배율</div><div class="v" id="lev">—</div></div>
     <div class="kpi"><div class="l">고점 대비(전략 전체)</div><div class="v" id="dd">—</div></div>
@@ -44,7 +44,7 @@
   <div class="note" id="livenote">어제 종가 포지션에 현재가를 곱한 추정값입니다(캐리 제외). 코인은 1분마다, 미국 상품은 GitHub 예약 작업 때(몇 시간 간격) 갱신.</div>
   <table style="margin-top:8px"><thead><tr><th>기록</th><th class="n">어제 종가 기준</th><th class="n">지금 추정</th><th class="n">오늘 변화</th></tr></thead><tbody id="liveall"></tbody></table>
   <table style="margin-top:12px"><thead><tr><th>자산</th><th class="n">비중</th><th class="n">어제 종가</th><th class="n">현재가</th><th class="n">오늘 변화</th></tr></thead><tbody id="livebody"></tbody></table>
-  <div class="note" style="margin-top:6px">위 표: 네 기록 모두 같은 시세로 각자 들고 있는 비중만큼 추정(캐리 제외). 적립판은 본 기록과 같은 비중, C3판은 본 기록 + 테이커 추종 몫, 12시간판은 코인 비중만 다름.</div>
+  <div class="note" style="margin-top:6px">위 표: 모든 기록을 같은 시세로, 각자 들고 있는 비중만큼 추정(캐리 제외). C3판은 모의 계좌 + 테이커 추종 몫(적립 기준, 10/30부터), 12시간판은 코인 비중만 다름(11/14에 1,000만 원으로 따로 시작).</div>
 </div>
 
 <div class="card" id="dcacard" style="display:none">
@@ -72,7 +72,7 @@
   <div class="sub">비교 기록 — C3: 본 기록 + 테이커 매수 비율 추종 20% <span class="pill" id="c3since">—</span></div>
   <div class="grid" style="margin-top:10px">
     <div class="kpi"><div class="l">C3판</div><div class="v" id="c3eq">—</div></div>
-    <div class="kpi"><div class="l">본 기록(같은 날 시작)</div><div class="v" id="c3base">—</div></div>
+    <div class="kpi"><div class="l" id="c3baselbl">본 기록(같은 날 시작)</div><div class="v" id="c3base">—</div></div>
     <div class="kpi"><div class="l">차이</div><div class="v" id="c3diff">—</div></div>
   </div>
   <div class="note" style="margin-top:6px">연구에서 '관찰' 등급이라 바꾸기 전 실제 기록으로 확인 중입니다. 몇 달 쌓여야 판단할 수 있습니다.</div>
@@ -90,7 +90,7 @@
 
 <div class="card">
   <div class="sub">최근 기록</div>
-  <table style="margin-top:8px"><thead><tr><th>날짜</th><th class="n">일간</th><th class="n">자산</th></tr></thead><tbody id="rows"></tbody></table>
+  <table style="margin-top:8px"><thead><tr><th>날짜</th><th class="n">일간</th><th class="n" id="rowsdep" style="display:none">입금</th><th class="n">자산</th></tr></thead><tbody id="rows"></tbody></table>
 </div>
 
 <div class="card warn note" id="status"></div>
@@ -105,40 +105,54 @@ async function csv(u){ const r = await fetch(u + "?t=" + Date.now(), {cache:"no-
 function chart(rows, base){
   const el = document.getElementById("chart");
   if (rows.length < 2) { el.innerHTML = '<div class="note">아직 하루치 기록만 있습니다. 내일 아침부터 선이 그려집니다.</div>'; return; }
-  const v = rows.map(r => +r.equity_krw), W = 720, H = 240, lo = Math.min(...v, base), hi = Math.max(...v, base), pad = (hi-lo)||1;
+  const inv = rows.map(r => r.invested_krw != null ? +r.invested_krw : base);       // 적립 기준이면 넣은 돈(계단), 아니면 원금
+  const v = rows.map(r => +r.equity_krw), W = 720, H = 240, lo = Math.min(...v, ...inv), hi = Math.max(...v, ...inv), pad = (hi-lo)||1;
   const x = i => 40 + i*(W-50)/(v.length-1), y = k => H-30 - (k-lo)/pad*(H-60);
   const pts = v.map((k,i)=>`${x(i).toFixed(1)},${y(k).toFixed(1)}`).join(" ");
+  const ipts = inv.map((k,i)=>`${x(i).toFixed(1)},${y(k).toFixed(1)}`).join(" ");
+  const isD = rows[0].invested_krw != null; base = inv[inv.length-1];
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-    <line x1="40" y1="${y(base)}" x2="${W-10}" y2="${y(base)}" stroke="var(--sub)" stroke-dasharray="4" opacity=".6"/>
+    <polyline fill="none" points="${ipts}" stroke="var(--sub)" stroke-dasharray="4" opacity=".6"/>
     <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="${pts}"/>
     <text x="40" y="16" font-size="12" fill="var(--sub)">${rows[0].date} ~ ${rows[rows.length-1].date}</text>
     <text x="${W-10}" y="${(y(v[v.length-1])-6).toFixed(1)}" font-size="12" text-anchor="end" fill="var(--ink)">${Math.round(v[v.length-1]).toLocaleString()}</text>
-    <text x="40" y="${H-8}" font-size="11" fill="var(--sub)">점선 = 원금 ${base.toLocaleString()}원</text></svg>`;
+    <text x="40" y="${H-8}" font-size="11" fill="var(--sub)">점선 = ${isD ? "넣은 돈" : "원금"} ${base.toLocaleString()}원</text></svg>`;
 }
 (async () => {
   try {
     const [today, rows] = await Promise.all([j("data/today.json"), csv("data/equity.csv")]);
     const base = today.capital_krw, eq = rows.length ? +rows[rows.length-1].equity_krw : base;
+    // 첫 화면은 '시작 1,000만 원 + 매달 18일 50만 원' 적립 기준(사용자 요청 2026-11-29). 적립 자료가 없으면 원래 기록.
+    let D = null, drows = [];
+    try { [D, drows] = await Promise.all([j("data/dca.json"), csv("data/equity_dca.csv")]); } catch (e) { D = null; drows = []; }
+    const useD = !!(D && drows.length);
     document.getElementById("asof").textContent = "기준일 " + today.asof;
-    document.getElementById("equity").textContent = won(eq);
-    document.getElementById("cum").innerHTML = `<span class="${cls(eq/base-1)}">${pct(eq/base-1)}</span> · 모의 시작 ${today.start}`;
+    if (useD) {
+      document.getElementById("subtitle").textContent = `시작 1,000만 원 + 매달 ${D.deposit_day}일 ${(D.deposit_krw/10000).toLocaleString("ko-KR")}만 원 입금 · 비용 포함 · 매일 종가 체결 가정 · 실제 주문 없음`;
+      document.getElementById("equity").textContent = won(D.equity_krw);
+      document.getElementById("cum").innerHTML = `넣은 돈 ${won(D.invested_krw)} · 손익 <span class="${cls(D.profit_krw)}">${D.profit_krw >= 0 ? "+" : ""}${won(D.profit_krw)} (${D.profit_pct >= 0 ? "+" : ""}${D.profit_pct.toFixed(2)}%)</span> · 입금 ${D.n_deposits}회 · 다음 입금 ${D.next_deposit || "—"} · 모의 시작 ${today.start}`;
+    } else {
+      document.getElementById("equity").textContent = won(eq);
+      document.getElementById("cum").innerHTML = `<span class="${cls(eq/base-1)}">${pct(eq/base-1)}</span> · 모의 시작 ${today.start}`;
+    }
     let peak = base, mdd = 0; rows.forEach(r => { const e = +r.equity_krw; peak = Math.max(peak, e); mdd = Math.min(mdd, e/peak-1); });
     document.getElementById("mdd").textContent = pct(mdd); document.getElementById("mdd").className = "v " + cls(mdd);
     document.getElementById("days").textContent = rows.length + "일";
     document.getElementById("lev").textContent = today.lev + "배" + (today.guard ? " (안전장치)" : "");
     document.getElementById("dd").textContent = today.dd_now.toFixed(1) + "%";
-    chart(rows, base);
+    chart(useD ? drows : rows, base);
     document.getElementById("todo").innerHTML = `
       <table><tr><th>계좌</th><th class="n">금액</th><th>내용</th></tr>
       <tr><td>바이낸스 (코인)</td><td class="n">${won(today.accounts.binance_krw)}</td><td>${today.crypto.map(c=>`${c.coin} <b class="${c.side==='롱'?'pos':c.side==='숏'?'neg':''}">${c.side}</b> ${Math.round(c.usdt).toLocaleString()} USDT`).join(" · ")}<br><span class="note">+ 펀딩비 캐리(총액의 20%, 펀딩 기록 있는 ${today.data.carry_coins ?? 25}종 중 롱5·숏5, 매주 일요일 교체)</span></td></tr>
       <tr><td>키움 (미국)</td><td class="n">${won(today.accounts.kiwoom_krw)}</td><td>${today.us.map(u=>`${u.ticker} ${Math.round(u.usd).toLocaleString()} USD${u.shares!=null?` (${u.shares}주)`:""}`).join(" · ")}</td></tr></table>
       <div class="note" style="margin-top:6px">배율 = min(상한 ${today.lev_parts.cap}, 변동성 기준 ${today.lev_parts.vol}, 절반 켈리 ${today.lev_parts.half_kelly}) · 환율 ${today.fx} 가정 · 배율은 주 1회(일요일)만 바뀜</div>`;
-    document.getElementById("rows").innerHTML = rows.slice(-30).reverse().map(r => `<tr><td>${r.date}</td><td class="n ${cls(+r.daily_return)}">${pct(+r.daily_return)}</td><td class="n">${Math.round(+r.equity_krw).toLocaleString()}</td></tr>`).join("") || '<tr><td colspan="3" class="note">다음 하루 기록(매일 1회) 뒤부터 보입니다.</td></tr>';
+    if (useD) document.getElementById("rowsdep").style.display = "";
+    document.getElementById("rows").innerHTML = (useD ? drows : rows).slice(-30).reverse().map(r => `<tr><td>${r.date}</td><td class="n ${cls(+r.daily_return)}">${pct(+r.daily_return)}</td>${useD ? `<td class="n">${+r.deposit_krw ? "+" + (+r.deposit_krw).toLocaleString() : ""}</td>` : ""}<td class="n">${Math.round(+r.equity_krw).toLocaleString()}</td></tr>`).join("") || '<tr><td colspan="3" class="note">다음 하루 기록(매일 1회) 뒤부터 보입니다.</td></tr>';
     document.getElementById("status").innerHTML = `<b>데이터 상태</b> · 코인 일봉 ${today.data.coin_last} · 미국 ${today.data.us_last} · 펀딩비 바이낸스 원본 ${today.data.funding_last}${today.data.proxy_from?` · <b>${today.data.proxy_from}부터 ${today.data.proxy_src || "다른 거래소 대리값"}</b>`:""} · 갱신 ${today.generated_kst} <span class="note">(매일 1회 · 예약은 09:20이지만 GitHub 사정으로 보통 몇 시간 늦게 실행됨)</span>`;
     try {
       const D = await j("data/dca.json");
       const $ = id => document.getElementById(id);
-      $("dcacard").style.display = "";
+      // 적립판 카드는 첫 화면과 같은 숫자라 표시하지 않음(2026-11-29)
       $("dcaday").textContent = D.deposit_day; $("dcaamt").textContent = (D.deposit_krw/10000).toLocaleString("ko-KR") + "만";
       $("dcanext").textContent = D.next_deposit ? "다음 입금 " + D.next_deposit : "—";
       $("dcaeq").textContent = won(D.equity_krw);
@@ -159,9 +173,15 @@ function chart(rows, base){
       const K = await j("data/c3.json");
       const $ = id => document.getElementById(id);
       $("c3card").style.display = "";
-      $("c3since").textContent = `시작 ${K.start} · ${K.days}일` + (K.asof ? ` · 기준일 ${K.asof}` : "");
-      $("c3eq").textContent = won(K.equity_c3_krw); $("c3base").textContent = won(K.equity_main_krw);
-      $("c3diff").innerHTML = `<span class="${cls(K.diff_krw)}">${K.diff_krw >= 0 ? "+" : ""}${won(K.diff_krw)}</span>`;
+      if (K.dca) {     // 적립 기준(10/30부터, 매달 18일 50만 원) — 첫 화면 모의 계좌와 같은 조건으로 비교
+        $("c3since").textContent = `적립 기준 · 시작 ${K.dca.start} 1,000만 원 + 매달 18일 50만 원 · 기준일 ${K.dca.asof} · ${K.dca.backfill_until}까지는 나중에 같은 식으로 계산`;
+        $("c3eq").textContent = won(K.dca.equity_krw); $("c3baselbl").textContent = "모의 계좌(적립)"; $("c3base").textContent = won(K.dca.equity_main_krw);
+        $("c3diff").innerHTML = `<span class="${cls(K.dca.diff_krw)}">${K.dca.diff_krw >= 0 ? "+" : ""}${won(K.dca.diff_krw)}</span>`;
+      } else {
+        $("c3since").textContent = `시작 ${K.start} · ${K.days}일` + (K.asof ? ` · 기준일 ${K.asof}` : "");
+        $("c3eq").textContent = won(K.equity_c3_krw); $("c3base").textContent = won(K.equity_main_krw);
+        $("c3diff").innerHTML = `<span class="${cls(K.diff_krw)}">${K.diff_krw >= 0 ? "+" : ""}${won(K.diff_krw)}</span>`;
+      }
     } catch (e) {}
   } catch (e) { document.getElementById("asof").textContent = "데이터 없음"; document.getElementById("status").textContent = "아직 첫 결과가 올라오지 않았습니다. 다음 하루 기록 뒤 보입니다. " + e; }
   // 실시간 평가: 비중·어제 종가·기준 자산은 항상 최신 하루 기록(today.json·equity.csv)에서 가져온다.
@@ -194,7 +214,8 @@ function chart(rows, base){
     const chg = legs.reduce((a, g) => a + g.weight * g.ret, 0);
     const base = rows.length ? +rows[rows.length-1].equity_krw : today.capital_krw;
     document.getElementById("livets").textContent = new Date().toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit"}) + " 열람";
-    document.getElementById("liveeq").innerHTML = `${won(base*(1+chg))} <span class="${cls(chg)}" style="font-size:18px">${pct(chg)} 오늘</span>`;
+    const liveBase = await (async () => { try { return (await j("data/dca.json")).equity_krw; } catch (e) { return base; } })();
+    document.getElementById("liveeq").innerHTML = `${won(liveBase*(1+chg))} <span class="${cls(chg)}" style="font-size:18px">${pct(chg)} 오늘</span>`;
     document.getElementById("livenote").textContent = `어제 종가 포지션 × 현재가 추정(캐리 제외). ${srcNote}`;
     document.getElementById("livebody").innerHTML = legs.map(g => `<tr><td>${g.name}</td><td class="n">${pct(g.weight,1)}</td><td class="n">${g.prev.toLocaleString(undefined,{maximumFractionDigits:2})}</td><td class="n">${g.live.toLocaleString(undefined,{maximumFractionDigits:2})}</td><td class="n ${cls(g.ret)}">${pct(g.ret)}</td></tr>`).join("");
     // 네 기록 실시간 추정: 각 기록의 어제 종가 금액 × (1 + Σ 비중 × 오늘 변화)
@@ -203,10 +224,9 @@ function chart(rows, base){
     const usChg = Object.keys(today.legs).filter(k => k !== "BTC" && k !== "ETH").reduce((a, k) => a + (today.legs[k] && retOf[k] != null ? today.legs[k].w * retOf[k] : 0), 0);
     const opt = async u => { try { return await j(u); } catch (e) { return null; } };
     const [D, K, H] = await Promise.all([opt("data/dca.json"), opt("data/c3.json"), opt("data/h12.json")]);
-    const tracks = [["본 기록 (F1+캐리)", base, chg]];
-    if (D) tracks.push([`적립판 (매달 ${D.deposit_day}일 ${(D.deposit_krw/10000).toLocaleString("ko-KR")}만 원)`, D.equity_krw, chg]);
+    const tracks = D ? [[`모의 계좌 (매달 ${D.deposit_day}일 ${(D.deposit_krw/10000).toLocaleString("ko-KR")}만 원 입금)`, D.equity_krw, chg]] : [["본 기록 (F1+캐리)", base, chg]];
     if (H) tracks.push(["12시간 판단판", H.equity_12h_krw, H.coin_legs ? usChg + coinChg(H.coin_legs) : chg]);
-    if (K) tracks.push(["C3 (테이커 매수 비율 20% 추가)", K.equity_c3_krw, chg + coinChg(K.extra_legs)]);
+    if (K) tracks.push([K.dca ? "C3 (적립 기준, 10/30부터)" : "C3 (테이커 매수 비율 20% 추가)", K.dca ? K.dca.equity_krw : K.equity_c3_krw, chg + coinChg(K.extra_legs)]);
     document.getElementById("liveall").innerHTML = tracks.map(([n, b0, c]) =>
       `<tr><td>${n}</td><td class="n">${won(b0)}</td><td class="n"><b>${won(b0*(1+c))}</b></td><td class="n ${cls(c)}">${pct(c)}</td></tr>`).join("");
   }
