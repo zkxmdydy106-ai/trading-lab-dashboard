@@ -5,6 +5,16 @@
  "equity_c3_krw": 10180377,
  "equity_main_krw": 10173181,
  "diff_krw": 7196,
+ "dca": {
+  "start": "2026-10-29",
+  "asof": "2026-11-28",
+  "invested_krw": 10500000,
+  "equity_krw": 10888389,
+  "equity_main_krw": 10837057,
+  "diff_krw": 51332,
+  "profit_krw": 388389,
+  "backfill_until": "2026-11-13"
+ },
  "extra_legs": {
   "BTC": 0.01388,
   "ETH": 0.01346
