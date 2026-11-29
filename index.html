@@ -166,7 +166,7 @@ function chart(rows, base){
   } catch (e) { document.getElementById("asof").textContent = "데이터 없음"; document.getElementById("status").textContent = "아직 첫 결과가 올라오지 않았습니다. 다음 하루 기록 뒤 보입니다. " + e; }
   // 실시간 평가: 비중·어제 종가·기준 자산은 항상 최신 하루 기록(today.json·equity.csv)에서 가져온다.
   // 코인 현재가는 페이지를 열 때마다 바이낸스에서 직접 받고(진짜 실시간), 미국 상품 현재가는 live.json(GitHub 예약 작업, 몇 시간 간격)의 값을 쓴다.
-  const NAMES = {BTC:"BTC(선물)", ETH:"ETH(선물)", QLD:"QLD(나스닥 2배)", GLD:"GLD(금)"};
+  const NAMES = {BTC:"BTC(선물)", ETH:"ETH(선물)", TQQQ:"TQQQ(나스닥 3배)", QLD:"QLD(나스닥 2배)", QQQ:"QQQ(나스닥)", UGL:"UGL(금 2배)", GLD:"GLD(금)"};
   function ageText(kst){
     const t = new Date(String(kst).replace(" ", "T") + ":00+09:00"); const m = Math.round((Date.now() - t) / 60000);
     if (!isFinite(m)) return ""; return m < 60 ? `${Math.max(m,0)}분 전` : m < 1440 ? `${Math.round(m/60)}시간 전` : `${Math.round(m/1440)}일 전`;
@@ -177,7 +177,7 @@ function chart(rows, base){
     try { [today, rows] = await Promise.all([j("data/today.json"), csv("data/equity.csv")]); } catch (e) {}
     if (!today) { document.getElementById("livecard").querySelector(".note").textContent = "실시간 평가는 첫 기록 뒤 표시됩니다."; return; }
     const live = {};
-    if (L) for (const g of L.legs) { const k = Object.keys(NAMES).find(k => NAMES[k] === g.name || g.name.startsWith(k)); if (k) live[k] = g.live; }
+    if (L) for (const g of L.legs) { const k = Object.keys(NAMES).find(k => NAMES[k] === g.name || g.name.startsWith(k + "(")); if (k) live[k] = g.live; }
     let usNote = L ? `미국 상품 시세 ${L.generated_kst} (${ageText(L.generated_kst)}, 미국 장중에만 변함)` : "미국 상품 시세 없음";
     let coinNote = "코인 지금 시세";
     try {
@@ -200,7 +200,7 @@ function chart(rows, base){
     // 네 기록 실시간 추정: 각 기록의 어제 종가 금액 × (1 + Σ 비중 × 오늘 변화)
     const retOf = {}; for (const k of Object.keys(NAMES)) { const g = today.legs[k]; if (g && g.px && live[k] != null) retOf[k] = live[k] / g.px - 1; }
     const coinChg = legsW => Object.entries(legsW || {}).reduce((a, [k, w]) => a + (retOf[k] != null ? w * retOf[k] : 0), 0);
-    const usChg = ["QLD", "GLD"].reduce((a, k) => a + (today.legs[k] && retOf[k] != null ? today.legs[k].w * retOf[k] : 0), 0);
+    const usChg = Object.keys(today.legs).filter(k => k !== "BTC" && k !== "ETH").reduce((a, k) => a + (today.legs[k] && retOf[k] != null ? today.legs[k].w * retOf[k] : 0), 0);
     const opt = async u => { try { return await j(u); } catch (e) { return null; } };
     const [D, K, H] = await Promise.all([opt("data/dca.json"), opt("data/c3.json"), opt("data/h12.json")]);
     const tracks = [["본 기록 (F1+캐리)", base, chg]];
