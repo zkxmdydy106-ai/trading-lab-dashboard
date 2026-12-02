@@ -1,48 +1,48 @@
 {
- "asof": "2026-11-30",
+ "asof": "2026-12-01",
  "start": "2026-10-29",
  "capital_krw": 10000000,
  "fx": 1430.0,
- "generated_kst": "2026-12-02 01:18",
+ "generated_kst": "2026-12-03 06:45",
  "lev": 2.0,
  "lev_parts": {
   "cap": 2.0,
-  "vol": 3.54,
-  "half_kelly": 4.28
+  "vol": 3.56,
+  "half_kelly": 4.05
  },
  "dd_now": -11.7,
  "guard": false,
  "weights": {
-  "코인 추세": 0.212,
-  "나스닥 추세": 0.242,
-  "금 추세": 0.546
+  "코인 추세": 0.105,
+  "나스닥 추세": 0.162,
+  "금 추세": 0.733
  },
  "accounts": {
-  "binance_usdt": 1480.47,
-  "binance_krw": 2117073,
-  "kiwoom_usd": 5512.54,
-  "kiwoom_krw": 7882927
+  "binance_usdt": 734.56,
+  "binance_krw": 1050424,
+  "kiwoom_usd": 6258.44,
+  "kiwoom_krw": 8949576
  },
  "crypto": [
   {
    "coin": "BTC",
    "side": "숏",
-   "weight_acct": -0.5313,
-   "usdt": -786.56
+   "weight_acct": -0.8922,
+   "usdt": -655.4
   },
   {
    "coin": "ETH",
    "side": "숏",
-   "weight_acct": -0.378,
-   "usdt": -559.63
+   "weight_acct": -0.6326,
+   "usdt": -464.72
   }
  ],
  "us": [
   {
    "ticker": "TQQQ",
-   "usd": 274.5,
-   "shares": 5,
-   "price": 52.495,
+   "usd": 182.24,
+   "shares": 3,
+   "price": 52.27,
    "src": "실시간",
    "signal": "▲▼▼▼▲",
    "expo": 0.24
@@ -51,14 +51,14 @@
    "ticker": "UGL",
    "usd": 0.0,
    "shares": 0,
-   "price": 33.42,
+   "price": 34.59,
    "src": "실시간",
    "signal": "▼▼▼▼▼",
    "expo": 0.0
   },
   {
    "ticker": "BIL(현금)",
-   "usd": 5238.04,
+   "usd": 6076.2,
    "shares": null,
    "price": null,
    "src": "",
@@ -68,28 +68,28 @@
  ],
  "legs": {
   "BTC": {
-   "w": -0.1126356,
-   "px": 59612.76
+   "w": -0.093681,
+   "px": 59696.32
   },
   "ETH": {
-   "w": -0.080136,
-   "px": 1665.49
+   "w": -0.06642300000000001,
+   "px": 1663.52
   },
   "TQQQ": {
-   "w": 0.0392535,
-   "px": 52.4900016784668
+   "w": 0.02606032,
+   "px": 52.27000045776367
   },
   "UGL": {
    "w": 0.0,
-   "px": 33.41999816894531
+   "px": 34.59000015258789
   }
  },
  "data": {
-  "coin_last": "2026-11-30",
-  "us_last": "2026-12-01",
+  "coin_last": "2026-12-01",
+  "us_last": "2026-12-02",
   "funding_last": "2026-11-30",
-  "proxy_from": null,
-  "proxy_src": null,
+  "proxy_from": "2026-12-01",
+  "proxy_src": "OKX 대리값",
   "carry_coins": 25,
   "spot_api": true,
   "fapi": false
