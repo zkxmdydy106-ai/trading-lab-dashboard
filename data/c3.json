@@ -1,23 +1,23 @@
 {
  "start": "2026-11-14",
- "asof": "2026-12-03",
- "days": 19,
- "equity_c3_krw": 10289027,
- "equity_main_krw": 10321111,
- "diff_krw": -32084,
+ "asof": "2026-12-04",
+ "days": 20,
+ "equity_c3_krw": 10464323,
+ "equity_main_krw": 10524237,
+ "diff_krw": -59914,
  "dca": {
   "start": "2026-10-29",
-  "asof": "2026-12-03",
+  "asof": "2026-12-04",
   "invested_krw": 10500000,
-  "equity_krw": 11005083,
-  "equity_main_krw": 10994641,
-  "diff_krw": 10442,
-  "profit_krw": 505083,
+  "equity_krw": 11192579,
+  "equity_main_krw": 11211023,
+  "diff_krw": -18444,
+  "profit_krw": 692579,
   "backfill_until": "2026-11-13"
  },
  "extra_legs": {
-  "BTC": 0.01422,
-  "ETH": 0.0052
+  "BTC": 0.00745,
+  "ETH": 0.00122
  },
- "corr": 0.991
+ "corr": 0.99
 }
