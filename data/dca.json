@@ -1,14 +1,14 @@
 {
  "start": "2026-10-29",
- "asof": "2026-12-04",
+ "asof": "2026-12-05",
  "deposit_krw": 500000,
  "deposit_day": 18,
  "invested_krw": 10500000,
- "equity_krw": 11211023,
- "profit_krw": 711023,
- "profit_pct": 6.77,
+ "equity_krw": 11329081,
+ "profit_krw": 829081,
+ "profit_pct": 7.9,
  "n_deposits": 1,
  "next_deposit": "2026-12-18",
  "worst_profit_krw": -424078,
- "best_profit_krw": 711023
+ "best_profit_krw": 829081
 }
