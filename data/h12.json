@@ -1,12 +1,12 @@
 {
  "start": "2026-11-14",
- "asof": "2026-12-15",
- "days": 31,
- "equity_12h_krw": 10452367,
- "equity_base_krw": 10462225,
- "diff_krw": -9858,
+ "asof": "2026-12-16",
+ "days": 32,
+ "equity_12h_krw": 10436244,
+ "equity_base_krw": 10444974,
+ "diff_krw": -8730,
  "coin_legs": {
-  "BTC": -0.03101,
-  "ETH": -0.03505
+  "BTC": -0.05168,
+  "ETH": -0.0584
  }
 }

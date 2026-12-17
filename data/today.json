@@ -1,16 +1,16 @@
 {
- "asof": "2026-12-15",
+ "asof": "2026-12-16",
  "start": "2026-10-29",
  "capital_krw": 10000000,
  "fx": 1430.0,
- "generated_kst": "2026-12-16 20:49",
+ "generated_kst": "2026-12-17 15:10",
  "lev": 2.0,
  "lev_parts": {
   "cap": 2.0,
   "vol": 4.22,
-  "half_kelly": 4.85
+  "half_kelly": 4.96
  },
- "dd_now": -9.5,
+ "dd_now": -9.4,
  "guard": false,
  "weights": {
   "코인 추세": 0.105,
@@ -27,38 +27,38 @@
   {
    "coin": "BTC",
    "side": "숏",
-   "weight_acct": -0.2953,
-   "usdt": -216.95
+   "weight_acct": -0.4922,
+   "usdt": -361.54
   },
   {
    "coin": "ETH",
    "side": "숏",
-   "weight_acct": -0.3338,
-   "usdt": -245.23
+   "weight_acct": -0.5561,
+   "usdt": -408.53
   }
  ],
  "us": [
   {
    "ticker": "TQQQ",
-   "usd": 91.58,
-   "shares": 2,
-   "price": 42.94,
+   "usd": 90.8,
+   "shares": 1,
+   "price": 45.45,
    "src": "실시간",
    "signal": "▼▼▼▼▲",
    "expo": 0.12
   },
   {
    "ticker": "UGL",
-   "usd": 477.6,
-   "shares": 13,
-   "price": 35.26,
+   "usd": 0.0,
+   "shares": 0,
+   "price": 34.35,
    "src": "실시간",
-   "signal": "▲▼▼▼▼",
-   "expo": 0.09
+   "signal": "▼▼▼▼▼",
+   "expo": 0.0
   },
   {
    "ticker": "BIL(현금)",
-   "usd": 5689.26,
+   "usd": 6167.65,
    "shares": null,
    "price": null,
    "src": "",
@@ -68,25 +68,25 @@
  ],
  "legs": {
   "BTC": {
-   "w": -0.0310065,
-   "px": 44306.35
+   "w": -0.051681,
+   "px": 44038.03
   },
   "ETH": {
-   "w": -0.035049,
-   "px": 1381.24
+   "w": -0.058390500000000005,
+   "px": 1360.46
   },
   "TQQQ": {
-   "w": 0.01309594,
-   "px": 44.060001373291016
+   "w": 0.0129844,
+   "px": 45.45000076293945
   },
   "UGL": {
-   "w": 0.0682968,
-   "px": 34.5
+   "w": 0.0,
+   "px": 34.349998474121094
   }
  },
  "data": {
-  "coin_last": "2026-12-15",
-  "us_last": "2026-12-14",
+  "coin_last": "2026-12-16",
+  "us_last": "2026-12-16",
   "funding_last": "2026-11-30",
   "proxy_from": "2026-12-01",
   "proxy_src": "OKX 대리값",
